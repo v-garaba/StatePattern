@@ -1,112 +1,30 @@
 using System;
+using StatePattern.States;
 
 namespace StatePattern
 {
-    public enum BookingState
-    {
-        New,
-        Pending,
-        Confirmed,
-        Closed
-    }
-
     public class Booking
     {
-        public BookingState State { get; private set; }
-        private string _passengerName;
-
+        private IBookingState _currentState;
         public Booking(string passengerName)
         {
-            _passengerName = passengerName;
-            State = BookingState.New;
+            PassengerName = passengerName;
+            _currentState = new NewBookingState(this);
         }
 
-        public void Submit()
-        {
-            if (State == BookingState.New)
-            {
-                State = BookingState.Pending;
-                Console.WriteLine($"Booking for {_passengerName} submitted. Waiting for payment.");
-            }
-            else if (State == BookingState.Pending)
-            {
-                Console.WriteLine("Booking is already pending.");
-            }
-            else if (State == BookingState.Confirmed)
-            {
-                Console.WriteLine("Booking is already confirmed. Cannot submit again.");
-            }
-            else if (State == BookingState.Closed)
-            {
-                Console.WriteLine("Booking is closed. Cannot submit.");
-            }
-        }
+        public string PassengerName { get; init; }
 
-        public void Pay()
-        {
-            if (State == BookingState.New)
-            {
-                Console.WriteLine("You must submit the booking before paying.");
-            }
-            else if (State == BookingState.Pending)
-            {
-                State = BookingState.Confirmed;
-                Console.WriteLine($"Payment received for {_passengerName}. Booking confirmed.");
-            }
-            else if (State == BookingState.Confirmed)
-            {
-                Console.WriteLine("Booking is already paid and confirmed.");
-            }
-            else if (State == BookingState.Closed)
-            {
-                Console.WriteLine("Booking is closed. Cannot pay.");
-            }
-        }
+        public void Submit() => _currentState.Submit();
 
-        public void Cancel()
-        {
-            if (State == BookingState.New)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Booking cancelled.");
-            }
-            else if (State == BookingState.Pending)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Booking cancelled.");
-            }
-            else if (State == BookingState.Confirmed)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Booking cancelled. Refund initiated.");
-            }
-            else if (State == BookingState.Closed)
-            {
-                Console.WriteLine("Booking is already closed.");
-            }
-        }
+        public void Pay() => _currentState.Pay();
 
-        public void DatePassed()
+        public void Cancel() => _currentState.Cancel();
+
+        public void DatePassed() => _currentState.DatePassed();
+
+        internal void SetState(IBookingState state)
         {
-            if (State == BookingState.New)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Booking expired.");
-            }
-            else if (State == BookingState.Pending)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Booking expired due to non-payment.");
-            }
-            else if (State == BookingState.Confirmed)
-            {
-                State = BookingState.Closed;
-                Console.WriteLine("Event happened. Booking closed.");
-            }
-            else if (State == BookingState.Closed)
-            {
-                Console.WriteLine("Booking is already closed.");
-            }
+            _currentState = state;
         }
     }
 }
